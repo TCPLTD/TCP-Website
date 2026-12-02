@@ -7,7 +7,7 @@
   if (fixedBorough) all = all.filter(function (p) { return p.borough === fixedBorough; });
   // short lists (home page) show described projects first
   if (limit) all = all.filter(function (p) { return p.described; }).concat(all.filter(function (p) { return !p.described; }));
-  var PAGE = 24;
+  var PAGE = 9;   // three rows of three; "Show more projects" adds nine more
   var featuredIds = {};
   (window.TCP_FEATURED || []).forEach(function (f) { featuredIds[f.id] = true; });
   var search = document.getElementById('project-search');
