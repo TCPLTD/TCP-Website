@@ -196,12 +196,13 @@ p { margin: 0; }
 .facts span { color: var(--muted); font-size: 0.93rem; }
 
 /* ---------- Service tiles ---------- */
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
 .tile { position: relative; display: flex; flex-direction: column; text-decoration: none; color: var(--ink); border-radius: var(--radius); overflow: hidden; background: var(--bg); border: 1px solid var(--line); transition: border-color .2s, transform .25s; }
 .tile:hover { border-color: var(--navy); transform: translateY(-3px); color: var(--ink); }
 .tile .ph { border-radius: 0; aspect-ratio: 16 / 10; }
-.tile-body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; }
-.tile-body p { color: var(--muted); font-size: 0.98rem; }
+.tile-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; }
+.tile-body h3 { font-size: 1.1rem; }
+.tile-body p { color: var(--muted); font-size: 0.93rem; }
 .tile-body .go { margin-top: 4px; font-weight: 600; color: var(--link); }
 
 /* ---------- Project cards ---------- */
@@ -675,5 +676,5 @@ form.enquiry .btn { margin-top: 10px; }
 .svc-img { aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: #FFFFFF; border: 1px solid var(--line); margin: 0; }
 .svc-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .svc-img.is-drawing img { object-fit: contain; }
-.tile .svc-img { aspect-ratio: 16 / 10; border-radius: 0; border: 0; border-bottom: 1px solid var(--line); }
+.tile .svc-img { aspect-ratio: 2 / 1; border-radius: 0; border: 0; border-bottom: 1px solid var(--line); }
 .hero-photo-bg .label { color: #9CC3E6; }
