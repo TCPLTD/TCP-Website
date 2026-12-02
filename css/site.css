@@ -405,7 +405,7 @@ form.enquiry .btn { margin-top: 10px; }
 .pin-list .pin-year { font-weight: 700; color: #173B53; }
 .pin-list em { display: block; font-style: normal; color: #5B6570; font-size: 0.85rem; }
 .pin-list a { display: inline-block; margin-top: 2px; }
-.leaflet-container { font-family: var(--body); }
+.leaflet-container { font-family: var(--body); isolation: isolate; z-index: 0; }   /* keeps pins and zoom buttons under the sticky header */
 [hidden] { display: none !important; }
 
 /* list of matching jobs under the map */
