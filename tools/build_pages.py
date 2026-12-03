@@ -465,6 +465,28 @@ def case_extras(f):
         out += (f'<div class="bf"><div class="section-head ba-head"><div><span class="label">Before the work</span><h2>How the house looked before</h2>'
                 f'<p class="muted">{"The house that was there before we started." if f.get("photos") else "Photos of the finished house are to come."}</p></div></div>'
                 f'<div class="bf-grid">{"".join(bfig(x) for x in bf)}</div></div>')
+    pl = f.get("plans")
+    if pl and pl.get("views"):
+        vs = pl["views"]
+        def pfig(src, marks, notes, tag, cls, alt):
+            w, h = img_size(src)
+            dots = "".join(f'<span class="pl-mark" style="left:{x}%;top:{y}%" aria-hidden="true">{n}</span>' for n, x, y in (marks or []))
+            key = ("<ol class=\"pl-notes\">" + "".join(f"<li>{esc(t)}</li>" for t in notes) + "</ol>") if notes else ""
+            return (f'<figure class="pl-fig" style="flex:1 1 0"><div class="pl-img"><img src="{esc(src)}" alt="{esc(alt)}" width="{w}" height="{h}" loading="lazy">{dots}'
+                    f'<span class="tag {cls} pl-tag">{tag}</span></div>{key}</figure>')
+        def pnone(src, note):
+            w, h = img_size(src)
+            return (f'<figure class="pl-fig" style="flex:1 1 0"><div class="pl-none" style="aspect-ratio:{w} / {h}"><span class="tag tag-before pl-tag">Existing</span><p>{esc(note)}</p></div></figure>')
+        tabs = "".join(f'<button type="button" role="tab" id="pl-tab-{k}" aria-controls="pl-{k}" aria-selected="{"true" if k == 0 else "false"}"{"" if k == 0 else " tabindex=\"-1\""}>{esc(x["label"])}</button>' for k, x in enumerate(vs))
+        panes = "".join(
+            f'<div class="cmp-pane pl-pane" role="tabpanel" id="pl-{k}" aria-labelledby="pl-tab-{k}"{"" if k == 0 else " hidden"}><div class="pl-pair">'
+            + (pfig(x["before"], x.get("before_marks"), x.get("before_notes"), "Existing", "tag-before", x["label"] + " plan, existing") if x.get("before") else pnone(x["after"], x.get("before_note", "Not there before.")))
+            + pfig(x["after"], x.get("after_marks"), x.get("after_notes"), "Approved", "tag-after", x["label"] + " plan, approved")
+            + '</div></div>'
+            for k, x in enumerate(vs))
+        out += (f'<div class="pl" data-tabs><div class="section-head ba-head"><div><span class="label">The plans</span><h2>{esc(pl.get("title", "What changed, floor by floor"))}</h2>'
+                f'<p class="muted">{esc(pl.get("intro", "The existing and approved floor plans side by side, drawn to the same scale. The numbers mark what changed."))}</p></div>'
+                f'<div class="ba-tabs" role="tablist" aria-label="Floor">{tabs}</div></div>{panes}</div>')
     d = f.get("drawings")
     if d and d.get("views"):
         vs = d["views"]

@@ -620,7 +620,7 @@ form.enquiry .btn { margin-top: 10px; }
 .bf-grid figure { margin: 0; }
 .bf-grid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
 .bf-grid figcaption { font-size: .95rem; color: var(--muted, #4A5563); margin-top: 6px; }
-.ba, .dw { display: flex; flex-direction: column; }
+.ba, .dw, .pl { display: flex; flex-direction: column; }
 .ba-head > div:first-child { display: flex; flex-direction: column; align-items: flex-start; }
 .cmp-pane { max-width: 920px; width: 100%; margin: 0 auto; }
 
@@ -682,3 +682,20 @@ form.enquiry .btn { margin-top: 10px; }
 .tag-furn { background: #0F2A3C; color: #fff; }
 .dw .cmp-pane { max-width: 760px; }
 .ss.on-video .ss-bar { top: 14px; bottom: auto; }
+
+/* Floor plans: existing and approved side by side, numbered notes on what changed */
+.cmp-pane.pl-pane { max-width: 1100px; }
+.pl-pair { display: flex; gap: 16px; align-items: flex-start; }
+.pl-fig { margin: 0; min-width: 0; }
+.pl-img { position: relative; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.pl-img img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.pl-tag { position: absolute; top: 10px; left: 10px; z-index: 1; }
+.pl-img .tag-before, .pl-none .tag-before { background: #173B53; color: #fff; }
+.pl-mark, .pl-notes li::before { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #B03A2E; color: #fff; font-weight: 700; font-size: .85rem; line-height: 1; }
+.pl-mark { position: absolute; transform: translate(-50%, -115%); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.pl-notes { list-style: none; counter-reset: pl; margin: 14px 0 0; padding: 0; }
+.pl-notes li { counter-increment: pl; position: relative; padding-left: 36px; margin: 8px 0; min-height: 26px; }
+.pl-notes li::before { content: counter(pl); position: absolute; left: 0; top: -1px; }
+.pl-none { position: relative; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--line); border-radius: var(--radius); background: var(--band); padding: 24px; text-align: center; }
+.pl-none p { margin: 0; max-width: 24ch; color: var(--muted); font-weight: 600; }
+@media (max-width: 720px) { .pl-pair { flex-direction: column; } .pl-fig { flex: none !important; width: 100%; } .pl-none { aspect-ratio: auto !important; min-height: 120px; } }
