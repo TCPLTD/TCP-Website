@@ -195,7 +195,16 @@ SVC_IMG = {"extensions": ("extensions.jpg", False, "Finished rear extension at a
            "outbuildings": ("outbuildings.svg", True, "Drawing of a garden room"),
            "consultancy": ("consultancy.jpg", True, "Rear elevation of a scheme in Croxley Green approved on appeal"),
            "building-control": ("building-control.jpg", True, "Side elevation drawing for a loft conversion in Bushey")}
+# Extensions and lofts show the existing and approved elevations side by side instead of a photo:
+# (before file, after file, what the drawings show).
+SVC_BA = {"extensions": ("extension-before.png", "extension-after.png", "rear elevation of a house in Barnet with a part single, part two storey rear extension"),
+          "lofts": ("loft-before.png", "loft-after.png", "rear elevation of a house in Bushey with a loft conversion and rear dormers")}
 def svc_img(a, alt=True):
+    if a in SVC_BA:
+        b, af, text = SVC_BA[a]
+        return (f'<figure class="svc-img svc-ba">'
+                f'<div><img src="img/services/{b}" alt="{("Before: " + esc(text)) if alt else ""}" loading="lazy"><span class="tag tag-before">Before</span></div>'
+                f'<div><img src="img/services/{af}" alt="{("After: " + esc(text)) if alt else ""}" loading="lazy"><span class="tag tag-after">After</span></div></figure>')
     f, drawing, text = SVC_IMG[a]
     return (f'<figure class="svc-img{" is-drawing" if drawing else ""}"><img src="img/services/{f}" '
             f'alt="{esc(text) if alt else ""}" loading="lazy"></figure>')

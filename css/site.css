@@ -699,3 +699,10 @@ form.enquiry .btn { margin-top: 10px; }
 .pl-none { position: relative; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--line); border-radius: var(--radius); background: var(--band); padding: 24px; text-align: center; }
 .pl-none p { margin: 0; max-width: 24ch; color: var(--muted); font-weight: 600; }
 @media (max-width: 720px) { .pl-pair { flex-direction: column; } .pl-fig { flex: none !important; width: 100%; } .pl-none { aspect-ratio: auto !important; min-height: 120px; } }
+
+/* Extension and loft tiles: existing and approved elevations side by side, labelled */
+.svc-img.svc-ba { display: flex; gap: 6px; padding: 10px; align-items: stretch; }
+.svc-ba > div { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; padding-top: 30px; }
+.svc-ba img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.svc-ba .tag { position: absolute; top: 0; left: 0; font-size: .72rem; padding: 3px 9px; }
+.svc-ba .tag-before { background: #173B53; color: #fff; }
