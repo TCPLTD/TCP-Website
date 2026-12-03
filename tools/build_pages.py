@@ -450,18 +450,20 @@ def case_extras(f):
             f'<div class="cmp-pane ba-pane" role="tabpanel" id="ba-{k}" aria-labelledby="ba-tab-{k}"{"" if k == 0 else " hidden"}><div class="ba-pair">'
             + fig(x["before"], x["label"] + " before the work", "Before", "tag-before")
             + fig(x["after"], x["label"] + " after the work", "After", "tag-after")
+            + (fig(x["furnished"], x["label"] + " after the work, shown furnished (computer generated)", "Furnished", "tag-furn") if x.get("furnished") else "")
             + '</div></div>'
             for k, x in enumerate(pairs))
-        out += (f'<div class="ba" data-tabs><div class="section-head ba-head"><div><span class="label">Before and after</span><h2>How it looked, and how it looks now</h2><p class="muted">Pick a part of the house to compare.</p></div>'
+        furn_note = " The furnished views are computer generated, to show how the rooms could be set out." if any(x.get("furnished") for x in pairs) else ""
+        out += (f'<div class="ba" data-tabs><div class="section-head ba-head"><div><span class="label">Before and after</span><h2>How it looked, and how it looks now</h2><p class="muted">Pick a part of the house to compare.{furn_note}</p></div>'
                 f'<div class="ba-tabs" role="tablist" aria-label="Part of the house">{tabs}</div></div>{panes}</div>')
     bf = f.get("before") or []
-    if bf and not pairs:
+    if bf:
         def bfig(x):
             w, h = img_size(x["src"])
             return (f'<figure><img src="{esc(x["src"])}" alt="{esc(f["title"] + (": " + x["caption"] if x.get("caption") else "") + ", before the work")}" width="{w}" height="{h}" loading="lazy">'
                     + (f'<figcaption>{esc(x["caption"])}</figcaption>' if x.get("caption") else "") + '</figure>')
         out += (f'<div class="bf"><div class="section-head ba-head"><div><span class="label">Before the work</span><h2>How the house looked before</h2>'
-                f'<p class="muted">Photos of the finished house are to come.</p></div></div>'
+                f'<p class="muted">{"The house that was there before we started." if f.get("photos") else "Photos of the finished house are to come."}</p></div></div>'
                 f'<div class="bf-grid">{"".join(bfig(x) for x in bf)}</div></div>')
     d = f.get("drawings")
     if d and d.get("views"):

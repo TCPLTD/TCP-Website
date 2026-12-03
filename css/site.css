@@ -678,3 +678,4 @@ form.enquiry .btn { margin-top: 10px; }
 .svc-img.is-drawing img { object-fit: contain; }
 .tile .svc-img { aspect-ratio: 2 / 1; border-radius: 0; border: 0; border-bottom: 1px solid var(--line); }
 .hero-photo-bg .label { color: #9CC3E6; }
+.tag-furn { background: #0F2A3C; color: #fff; }
