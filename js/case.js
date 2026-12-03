@@ -148,4 +148,80 @@
     var pane = box.closest('[role="tabpanel"]');
     if (pane) pane.addEventListener('paneshown', function () { setTimeout(function () { sweep(box, range); }, 30); });
   });
+  // Before and after photos: tap a photo (or the enlarge button at its top right) to see it bigger in a pop-up.
+  // The pop-up flicks between that part's before, after and furnished views; close with the X, Esc,
+  // or a tap on the blurred area around the photo, and you are back where you were.
+  (function () {
+    var panes = document.querySelectorAll('.ba-pane');
+    if (!panes.length) return;
+    var dlg = document.createElement('dialog');
+    dlg.className = 'lb';
+    dlg.setAttribute('aria-label', 'Enlarged photo');
+    dlg.innerHTML = '<div class="lb-box"><div class="lb-top"><h2 class="lb-title"></h2><button type="button" class="lb-x" aria-label="Close">&times;</button></div>'
+      + '<div class="lb-stage"><img alt=""><button type="button" class="lb-nav lb-prev" aria-label="Previous view">&#8249;</button><button type="button" class="lb-nav lb-next" aria-label="Next view">&#8250;</button></div>'
+      + '<div class="lb-views" role="group" aria-label="Choose a view"></div></div>';
+    document.body.appendChild(dlg);
+    var img = dlg.querySelector('img'), title = dlg.querySelector('.lb-title'), views = dlg.querySelector('.lb-views');
+    var prev = dlg.querySelector('.lb-prev'), next = dlg.querySelector('.lb-next');
+    var items = [], at = 0, label = '', opener = null;
+    function show(i) {
+      at = (i + items.length) % items.length;
+      var it = items[at];
+      img.src = it.src; img.alt = it.alt;
+      title.textContent = label + ' · ' + it.tag;
+      [].forEach.call(views.children, function (b, k) { b.setAttribute('aria-pressed', k === at ? 'true' : 'false'); });
+    }
+    function open(pane, i, from) {
+      var tab = document.getElementById(pane.getAttribute('aria-labelledby'));
+      label = tab ? tab.textContent : '';
+      items = [].map.call(pane.querySelectorAll('figure'), function (f) {
+        var im = f.querySelector('img'), t = f.querySelector('.tag');
+        return { src: im.currentSrc || im.src, alt: im.alt, tag: t ? t.textContent.trim() : '' };
+      });
+      views.innerHTML = '';
+      items.forEach(function (it, k) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = it.tag;
+        b.addEventListener('click', function () { show(k); }); views.appendChild(b);
+      });
+      var many = items.length > 1;
+      prev.hidden = next.hidden = views.hidden = !many;
+      opener = from;
+      show(i);
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+      document.documentElement.classList.add('lb-open');
+    }
+    function close() { if (dlg.close) dlg.close(); else { dlg.removeAttribute('open'); onClose(); } }
+    function onClose() { document.documentElement.classList.remove('lb-open'); img.removeAttribute('src'); if (opener) opener.focus(); }
+    dlg.addEventListener('close', onClose);
+    dlg.querySelector('.lb-x').addEventListener('click', close);
+    prev.addEventListener('click', function () { show(at - 1); });
+    next.addEventListener('click', function () { show(at + 1); });
+    dlg.addEventListener('click', function (e) {   // a tap anywhere outside the photo and controls closes it
+      if (e.target === dlg || e.target.classList.contains('lb-box') || e.target.classList.contains('lb-stage')) close();
+    });
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+    });
+    var x0 = null;
+    img.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    img.addEventListener('touchend', function (e) {
+      if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40 && items.length > 1) show(at + (dx < 0 ? 1 : -1));
+    });
+    panes.forEach(function (pane) {
+      pane.querySelectorAll('figure').forEach(function (f, i) {
+        var t = f.querySelector('.tag'), what = t ? t.textContent.trim().toLowerCase() : 'photo';
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'ba-zoom';
+        b.setAttribute('aria-label', 'Enlarge the ' + what + ' photo');
+        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+        b.addEventListener('click', function () { open(pane, i, b); });
+        f.appendChild(b);
+        var im = f.querySelector('img');
+        im.style.cursor = 'zoom-in';
+        im.addEventListener('click', function () { open(pane, i, b); });
+      });
+    });
+  })();
 })();
