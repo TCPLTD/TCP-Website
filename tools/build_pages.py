@@ -448,7 +448,7 @@ def case_extras(f):
                     f'<figcaption><span class="tag {cls}">{tag}</span></figcaption></figure>')
         panes = "".join(
             f'<div class="cmp-pane ba-pane" role="tabpanel" id="ba-{k}" aria-labelledby="ba-tab-{k}"{"" if k == 0 else " hidden"}><div class="ba-pair">'
-            + fig(x["before"], x["label"] + " before the work", "Before", "tag-before")
+            + (fig(x["before"], x["label"] + " before the work", "Before", "tag-before") if x.get("before") else "")
             + fig(x["after"], x["label"] + " after the work", "After", "tag-after")
             + (fig(x["furnished"], x["label"] + " after the work, shown furnished (computer generated)", "Furnished", "tag-furn") if x.get("furnished") else "")
             + '</div></div>'
@@ -491,18 +491,25 @@ def featured_page(i):
     show = ""
     if photos and len(photos) > 3:
         # a full width slideshow: swipe, arrows, or it moves on by itself
-        n = len(photos)
-        slides = "".join(
-            f'<figure class="ss-slide" role="group" aria-roledescription="slide" aria-label="{k+1} of {n}">'
-            f'<img src="{esc(x)}" alt="{esc(f["title"] + ": " + caps[k] if k < len(caps) else f["title"] + ", photo " + str(k+1))}"{" loading=\"lazy\"" if k else ""}>'
+        # a video with "first": true plays as the first slide instead of the button under the photos
+        v = f.get("video") or {}
+        vid = v if v.get("first") else None
+        off = 1 if vid else 0
+        n = len(photos) + off
+        slides = (f'<figure class="ss-slide ss-video" role="group" aria-roledescription="slide" aria-label="1 of {n}">'
+                  f'<video src="{esc(vid["src"])}" poster="{esc(vid["poster"])}" controls muted autoplay playsinline preload="metadata" aria-label="{esc(f["title"])}: video tour"></video></figure>') if vid else ""
+        slides += "".join(
+            f'<figure class="ss-slide" role="group" aria-roledescription="slide" aria-label="{k+1+off} of {n}">'
+            f'<img src="{esc(x)}" alt="{esc(f["title"] + ": " + caps[k] if k < len(caps) else f["title"] + ", photo " + str(k+1))}"{" loading=\"lazy\"" if k or vid else ""}>'
             + (f'<figcaption>{esc(caps[k])}</figcaption>' if k < len(caps) else "") + '</figure>' for k, x in enumerate(photos))
-        show = (f'<section class="ss" data-slideshow aria-roledescription="carousel" aria-label="Photos of the finished project">'
+        frame = f' style="--ss-ratio:{esc(f["frame"])}"' if f.get("frame") else ""
+        show = (f'<section class="ss" data-slideshow aria-roledescription="carousel" aria-label="Photos of the finished project"{frame}>'
                 f'<div class="ss-track" tabindex="0">{slides}</div>'
                 '<div class="ss-bar"><button type="button" class="ss-btn" data-prev aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'
                 f'<span class="ss-count" data-count aria-live="off">1 / {n}</span>'
                 '<button type="button" class="ss-btn" data-pause aria-label="Pause slideshow"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 5v14M15 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>'
                 '<button type="button" class="ss-btn" data-next aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></section>')
-        show = f'<div class="ss-wrap">{show}{video_tour(f)}</div>'
+        show = f'<div class="ss-wrap">{show}{"" if vid else video_tour(f)}</div>'
         gal = ""
     elif photos:
         gal = "".join(f'<img src="{esc(x)}" alt="{esc(f["title"])}, photo {k+1}"{" loading=\"lazy\"" if k else ""}>' for k, x in enumerate(photos))

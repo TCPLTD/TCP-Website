@@ -11,8 +11,10 @@
     var at = 0, timer = null, paused = still, hover = false;
     function go(i) {
       at = (i + total) % total;
+      track.querySelectorAll('video').forEach(function (v) { if (!slides[at].contains(v) && !v.paused) v.pause(); });
       track.scrollTo({ left: at * track.clientWidth, behavior: still ? 'auto' : 'smooth' });
       count.textContent = (at + 1) + ' / ' + total;
+      root.classList.toggle('on-video', !!slides[at].querySelector('video'));
       restart();
     }
     function restart() {
@@ -39,9 +41,23 @@
       clearTimeout(t);
       t = setTimeout(function () {
         var i = Math.round(track.scrollLeft / track.clientWidth);
-        if (i !== at) { at = i; count.textContent = (at + 1) + ' / ' + total; restart(); }
+        if (i !== at) { at = i; count.textContent = (at + 1) + ' / ' + total; root.classList.toggle('on-video', !!slides[at].querySelector('video')); restart(); }
       }, 120);
     });
+    // A video slide holds the slideshow while it plays, then moves on when it ends.
+    track.querySelectorAll('video').forEach(function (v) {
+      v.addEventListener('play', function () { clearTimeout(timer); v._playing = true; });
+      v.addEventListener('pause', function () { v._playing = false; restart(); });
+      v.addEventListener('ended', function () { v._playing = false; go(at + 1); });
+    });
+    var restart0 = restart;
+    restart = function () {
+      var cur = slides[at] && slides[at].querySelector('video');
+      if (cur && cur._playing) { clearTimeout(timer); return; }
+      restart0();
+    };
+    if (still) track.querySelectorAll('video[autoplay]').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+    root.classList.toggle('on-video', !!(slides[0] && slides[0].querySelector('video')));
     setPaused(paused);
   });
 
